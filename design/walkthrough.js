@@ -31,10 +31,9 @@ export function walkthrough(model,rotate,draw,reset){
    update()
    el('trace').textContent='Stop trace'
    const start=performance.now()
-   const reverse=['usb','charge'].includes(steps[index].id)
    function tick(t){
      const u=Math.min(1,(t-start)/2400)
-     position=route.getPointAt(reverse?1-u:u)
+     position=route.getPointAt(u)
      projectTrace()
      if(t-start<2720)traceFrame=requestAnimationFrame(tick)
      else stopTrace()

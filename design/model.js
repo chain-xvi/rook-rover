@@ -164,7 +164,7 @@ export function build(){
  part='harness'
  for(let i=0;i<4;i++){
    const x=-7.8+i*1.2
-   cable([[x,51,-36],[x,56,-31],[x,60,-10],[x,66,2],[x,64,6]],[black,0xc53129,orange,0xffd24f][i],.56)
+   cable([[x,64,6],[x,66,2],[x,60,-10],[x,56,-31],[x,51,-36]],[black,0xc53129,orange,0xffd24f][i],.56)
  }
  box(loom,-6,51,-36,7,3,4,black,.5)
  box(loom,-6,64,6,8,4,4,black,.5)
@@ -200,10 +200,10 @@ export function build(){
  for(const x of [7,11])box(loom,x,67.5,6,1.4,.4,1.4,gold)
  part='usb'
  box(loom,41,62,12,12,5,8,black,1)
- cable([[46,62,12],[53,62,12],[64,61,12],[70,61,12]],black,1.4)
+ cable([[70,61,12],[64,61,12],[53,62,12],[46,62,12],[35,62,12]],black,1.4)
  part='charge'
  box(loom,0,42,-52,8,5,12,black,1)
- cable([[0,42,-58],[0,42,-68],[0,41,-78]],black,1.4)
+ cable([[0,41,-78],[0,42,-68],[0,42,-58],[0,42,-46]],black,1.4)
  function place(index,spread,ghost){
    const active=steps[index]
    for(const [g] of layers){g.visible=true;g.position.set(0,0,0)}

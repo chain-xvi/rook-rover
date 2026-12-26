@@ -1,3 +1,4 @@
+import {Vector3} from 'three'
 import assert from 'node:assert/strict'
 import {build} from '../design/model.js'
 import {steps,order} from '../design/steps.js'
@@ -8,6 +9,14 @@ assert.equal(steps.filter(s=>s.screw).length,10)
 for(const [i,s] of steps.entries()){
   const current=model.meshes.filter(m=>m.userData.step===i)
   assert.ok(current.length||s.id==='test',s.id)
+  if(s.wire && s.id!=='arm'){
+    const leads=current.filter(m=>m.userData.path)
+    const route=leads[Math.floor(leads.length/2)].userData.path
+    for(const [j,key] of ['a','b'].entries()){
+      const delta=route.getPointAt(j).distanceTo(new Vector3(...s[key].slice(1)))
+      assert.ok(delta<=1.5,s.id+' endpoint '+key+' is off by '+delta+' mm')
+    }
+  }
   if(s.index!==undefined){
     const [x,v]=posts[s.index]
     assert.equal(s.b[1],x)
