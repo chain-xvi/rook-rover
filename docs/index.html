@@ -3,77 +3,133 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rook — Autonomous camera rover</title>
-<meta name="description" content="Build a two-wheel ESP32-S3 rover that tracks a red object and stops for obstacles. Explore the 3D design, control logic, parts and firmware.">
+<title>Rook Mini — Camera-guided robot</title>
+<meta name="description" content="Build a two-wheel ESP32-S3 rover that tracks colour on an 80 × 92 mm base. Explore the 3D design, control logic, parts and firmware.">
 <meta property="og:image" content="https://chain-xvi.github.io/rook-rover/rook.png">
 <link rel="icon" href="rook.svg">
 <link rel="stylesheet" href="style.css">
 <script defer src="rover.js"></script>
 </head>
 <body>
-<header><nav class="wrap"><a class="brand" href="#"><img alt="" src="rook.svg" width="32" height="32">ROOK</a>
-<div class="links"><a href="#logic">Controller</a><a href="#parts">Parts</a><a href="#log">Build log</a></div>
+<header><nav class="wrap"><a class="brand" href="#"><img alt="" src="rook.svg" width="32" height="32">ROOK MINI</a>
+<div class="links"><a href="#assembly">Assembly</a><a href="#prompt">AI prompt</a><a href="#logic">Controller</a><a href="#parts">Parts</a><a href="#log">Build log</a></div>
 <a class="gh" href="https://github.com/chain-xvi/rook-rover">GitHub ↗</a></nav></header>
 <main>
 <section class="hero wrap">
 <div class="intro">
 <p class="label"><i></i> Robotics &nbsp;/&nbsp; Project 01</p>
-<h1>Rook<span>.</span></h1>
-<p class="introtext">A two-wheel rover that follows a red target. A camera guides the turns. A distance sensor tells it when to stop.</p>
-<div class="actions"><a class="cta" href="#parts">Explore parts ↓</a><a class="under" href="https://github.com/chain-xvi/rook-rover/blob/main/BUILD.md">Build guide ↗</a></div>
+<h1>Rook <br>Mini<span>.</span></h1>
+<p class="introtext">A tiny two-wheel robot designed to follow a colour using onboard vision. The goal is a complete €50 kit that goes together with plugs and screws.</p>
+<div class="actions"><a class="cta" href="#prompt">Parts &amp; assembly prompt ↓</a><a class="under" href="https://github.com/chain-xvi/rook-rover/blob/main/BUILD.md">Build guide ↗</a></div>
 </div>
-<figure>
+<figure id="model">
 <div id="stage">
-<img src="rook.png" alt="Rook concept with two treaded wheels, a raised camera and a forward range sensor">
-<canvas tabindex="0" aria-label="Rook 3D model. Drag or use left and right arrow keys to rotate."></canvas>
+<img src="rook.png" alt="Rook Mini with cardboard wheels and 20 mm scale bar">
+<canvas tabindex="0" aria-label="Rook 3D model. Drag or use left and right arrow keys to rotate."></canvas><span id="ruler" aria-hidden="true">20 mm</span>
 </div>
-<figcaption><span class="label">3D concept</span><div class="tools"><span>Drag to rotate</span><button id="layers" aria-pressed="false">Explode</button><button id="home">Reset</button></div></figcaption>
+<figcaption><span class="label">3D concept</span><select id="focus" aria-label="Isolate a module"><option value="all">Full rover</option><option value="mount">Screws &amp; posts</option><option value="vision">Camera deck</option><option value="drive">Drivetrain</option><option value="power">Power &amp; wiring</option></select><div class="tools"><span>Drag to rotate</span><button id="layers" aria-pressed="false">Explode</button><button id="home">Reset</button></div></figcaption><p id="note" aria-live="polite"></p>
 </figure>
 </section>
 <dl class="facts wrap">
-<div><dt>Controller</dt><dd>ESP32-S3</dd></div><div><dt>Vision</dt><dd>OV2640</dd></div><div><dt>Range sensor</dt><dd>VL53L0X</dd></div><div><dt>Build status</dt><dd>Pre-build</dd></div>
+<div><dt>Controller</dt><dd>ESP32-S3</dd></div><div><dt>Vision</dt><dd>OV2640</dd></div><div><dt>Base</dt><dd>80 × 92 mm</dd></div><div><dt>Build status</dt><dd>Kit unverified</dd></div>
 </dl>
+<section class="block wrap" id="assembly">
+<div><p class="label">01 &nbsp; / &nbsp; Mechanics</p><h2>One platform.<br>Four posts.</h2>
+<p>Keep the drive and battery on the lower chassis. Remove four upper screws to lift the camera tray. The kit must include every bracket, lead, tool and fastener shown here.</p>
+<div class="actions"><a class="cta" href="#model" id="isolate">Explode the mount ↑</a><a class="under" href="https://github.com/chain-xvi/rook-rover/blob/main/MECHANICS.md">Assembly drawings ↗</a></div>
+</div>
+<div class="mechanics">
+<details open><summary>M1 + M2 &nbsp; Chassis, tray &amp; screws</summary>
+<p>Target geometry for a factory-made kit. Check both plates against the supplier drawing. Dimensions below are proposed.</p>
+<div class="stack"><img src="stack.svg" alt="Schematic of two plates clamped to a threaded post. Drawing not to scale.">
+<ul><li>1 × 80 × 92 × 3 mm base with skid</li><li>1 × 80 × 52 × 3 mm tray</li><li>4 × 12 mm M3 female–female posts</li><li>8 × M3 × 8 socket screws</li><li>8 × 0.5 mm M3 flat washers</li><li>1 × 2.5 mm hex key</li></ul></div>
+<p>At each end, fit the washer under the screw head, pass the screw through the plate and thread it into the post. Each screw engages 4.5 mm. Check the 68 × 40 mm hole spacing and access on both sides.</p>
+<div class="actions"><a class="under" href="fit-check.svg" download>1:1 fit check ↓</a><a class="under" href="carrier.svg" download>Tray outline ↓</a></div>
+</details>
+<details><summary>D1 &nbsp; Wheels, motors &amp; rear skid</summary><p>Clip two continuous servos into matching snap mounts. Press the two factory wheels with tyres and matching horns onto their splines. Fit one supplier-specified centre screw per wheel using its matching driver. The integrated rear skid provides the third contact point.</p></details>
+<details><summary>P1 &nbsp; Battery, switch &amp; harness</summary><p>Secure the protected pack in its cradle. With power off, match the keyed connectors to the kit diagram. Check polarity, regulated output and peak current for both motors. Include the charger, EU mains supply and all cables.</p></details>
+<details><summary>E1 &nbsp; Camera &amp; controller</summary><p>Clip the controller onto its tray and the camera into its bracket. Check ribbon orientation and USB clearance. The prototype firmware expects a Freenove FNK0085. Verify the kit pinout before connecting power or uploading.</p></details>
+</div></section>
 <section class="block wrap" id="logic">
-<div><p class="label">01 &nbsp; / &nbsp; Autonomy</p><h2>Follow the red.</h2><p>Move the simulated target and change the distance reading to see what the wheels would do. The firmware runs this decision onboard.</p>
+<div><p class="label">02 &nbsp; / &nbsp; Autonomy</p><h2>Follow a colour.</h2><p>Steer by the centre of the matching pixels. At 12.5% coverage the wheels get a neutral command. A camera alone cannot measure the gap to a wall or detect a drop.</p>
 <a class="under" href="https://github.com/chain-xvi/rook-rover/blob/main/include/track.h">Read the controller ↗</a></div>
 <div class="sim">
 <div class="view"><div id="dot"></div><span>160 × 120 &nbsp; / &nbsp; Simulation</span></div>
 <label>Target position <input id="pos" type="range" min="0" max="159" value="44"></label>
-<label>Distance <input id="dist" type="range" min="10" max="130" value="65"><output id="cm">65 cm</output></label>
+<label>Target pixels <input id="area" type="range" min="0" max="3200" step="10" value="600"><output id="pixels">600</output></label>
 <label><input id="lost" type="checkbox"> Hide target</label>
 <p id="decision" aria-live="polite"></p>
 </div></section>
 <section class="block wrap" id="parts">
-<div><p class="label">02 &nbsp; / &nbsp; Hardware</p><h2>Parts list.</h2>
-<p>€50 delivered is the goal. These amounts are shopping targets in euros. Shipping, VAT and stock still need verification.</p><a class="under" href="https://github.com/chain-xvi/rook-rover/blob/main/PARTS.md">Compatibility checklist ↗</a></div>
+<div><p class="label">03 &nbsp; / &nbsp; Hardware</p><h2>Everything<br>in the box.</h2>
+<p>Start with zero parts or tools. The earlier €48.47 selection left out the platform, wheels, onboard power and more. A complete Amazon.nl kit under €50 is still unverified.</p><a class="under" href="https://github.com/chain-xvi/rook-rover/blob/main/PARTS.md">Full order checklist ↗</a></div>
 <div class="parts">
-<a href="https://store.freenove.com/products/fnk0085">ESP32-S3 board + OV2640 ↗<b>€15</b></a>
-<a href="https://www.cytron.io/p-2wd-smart-robot-car-chassis">2WD chassis, two TT motors, caster ↗<b>€8</b></a>
-<a href="https://www.ti.com/product/DRV8833">DRV8833 motor driver ↗<b>€3</b></a>
-<a href="https://www.pololu.com/product/2490">VL53L0X breakout ↗<b>€4</b></a>
-<div>Switched 3×AA holder and cells<b>€4</b></div>
-<div>5 V USB power bank<b>€7</b></div>
-<div>Wiring, USB data cable, fixings and driver<b>€5</b></div>
-<div>Delivery allowance<b>€4</b></div>
-<div class="total">Target total<b>€50</b></div>
+<a href="#model" data-view="all">Chassis, skid &amp; tray<b>M1 ↗</b></a>
+<a href="#model" data-view="mount">Posts, screws &amp; washers<b>M2 ↗</b></a>
+<a href="#model" data-view="drive">Motors, mounts, wheels &amp; hubs<b>D1 ↗</b></a>
+<a href="#model" data-view="vision">Controller, camera &amp; clips<b>E1 ↗</b></a>
+<a href="#model" data-view="power">Battery, harness &amp; switch<b>P1 ↗</b></a>
+<a href="https://github.com/chain-xvi/rook-rover/blob/main/PARTS.md">Charger, adapters, cables &amp; tools<b>T1 ↗</b></a>
+<div class="total">Delivered budget<b>€50 max</b></div>
 </div></section>
+<section class="block wrap" id="prompt">
+<div><p class="label">04 &nbsp; / &nbsp; Shopping + assembly</p><h2>Order it.<br>Build it.</h2><p>Paste this into any AI assistant. It asks for a full order, a check against every 3D view, screw sizes for each joint and a wiring guide for the exact kit. Review the total and unresolved items before ordering.</p><div class="actions"><button id="copy" class="cta">Copy prompt</button><a class="under" href="prompt.txt">Plain text ↗</a></div><p id="copied" role="status"></p></div>
+<pre id="prompt-text"><!--PROMPT-->Find a complete, programmable Rook Mini robot on Amazon.nl. Deliver to the Netherlands by 29 December 2026 for €50 maximum including VAT and shipping. Check the existing basket for duplicates. The €48.47 selection is incomplete.
+
+Website https://chain-xvi.github.io/rook-rover/
+3D https://chain-xvi.github.io/rook-rover/#model
+GitHub https://github.com/chain-xvi/rook-rover
+Parts https://github.com/chain-xvi/rook-rover/blob/main/PARTS.md
+Assembly https://github.com/chain-xvi/rook-rover/blob/main/BUILD.md
+Mounts https://github.com/chain-xvi/rook-rover/blob/main/MECHANICS.md
+
+Assume I own zero parts or tools. Prefer one tiny, plug-and-play kit for autonomous camera-based colour tracking. Aim for an 80 × 92 mm base. Simple screws and plugs only. No fabrication, soldering, loose wires or reused supplies.
+
+Match every part in the assembled, exploded and module views to a box contents entry or order line. Include hidden hardware too. Explain any kit differences.
+- Finished chassis, controller tray, board clips, camera bracket, two motor mounts and rear skid.
+- Two driven wheels with tyres, matching hubs, shafts or horns, retaining screws and two continuous servos or geared motors with driver.
+- Programmable controller, camera, ribbon, connectors, prewired harnesses and power distribution. Prefer Freenove FNK0085 ESP32-S3. Explain firmware changes for alternatives.
+- Protected onboard battery, holder, switch, regulator if needed, compatible charger, EU wall supply, charging and USB data cables, computer adapters.
+- All fasteners, clips, consumables and tools. The concept uses 4 M3 × 12 mm female–female posts, 8 M3 × 8 mm socket screws, 8 M3 washers, a 2.5 mm hex key and 2 matching horn screws with their driver. Verify actual sizes and include every extra fixing.
+
+Give numbered assembly and wiring steps for the exact kit. For each joint list parts, screw count, thread, length, washer order and tool or clip type. Map both ends of each cable, pins, polarity and voltage. Include charging, firmware upload, wheels-raised testing and shutdown. Never guess missing details.
+
+Verify fit, voltage, peak current, programming access and autonomous operation. Show direct links, exact variants, quantities, box contents, stock, arrival dates and delivered total. Flag every unknown. If over budget, show the cheapest verified complete option and the gap. If you lack live access, give search terms. Stop for my approval before ordering.<!--/PROMPT--></pre></section>
 <section class="block wrap" id="log">
-<div><p class="label">03 &nbsp; / &nbsp; Build log</p><h2>From code<br>to carpet.</h2><p>The model shows the planned layout. Wheel speed, braking distance and camera performance still need real-world measurements.</p></div>
+<div><p class="label">05 &nbsp; / &nbsp; Build log</p><h2>From code<br>to carpet.</h2><p>The model shows the planned layout. Wheel speed, braking distance and camera performance still need real-world measurements.</p></div>
 <ol>
 <li><small>01 / Complete</small><h3>Design and firmware</h3><p>ESP32-S3 firmware compiled. Synthetic red pixels, steering and stop conditions passed desktop tests.</p></li>
-<li><small>02 / Next</small><h3>Bench validation</h3><p>Check camera orientation and range readings. Raise the wheels, then verify motor direction and disarming.</p></li>
-<li><small>03 / Planned</small><h3>First autonomous run</h3><p>Follow a red ball across the floor. Remove the ball, then repeat with a cardboard barrier. Record where Rook stops.</p></li>
+<li><small>02 / Next</small><h3>Kit selection and bench test</h3><p>Verify the kit contents and price. Check the colour samples and camera orientation. Raise the wheels and tune both neutral settings.</p></li>
+<li><small>03 / Planned</small><h3>First autonomous run</h3><p>Follow a coloured card on a clear floor. Remove it and record how far the robot coasts. Repeat under different lighting.</p></li>
 </ol></section>
 </main>
 <footer><div class="wrap"><a href="#">↑ Back to top</a><a href="https://github.com/chain-xvi/rook-rover">chain-xvi / rook-rover ↗</a></div></footer>
 <script>
 const el=id=>document.getElementById(id)
+for(const link of document.querySelectorAll('#isolate,[data-view]'))link.onclick=()=>{
+ el('focus').value=link.dataset.view||'mount'
+ el('focus').dispatchEvent(new Event('change'))
+}
+el('copy').onclick=async()=>{
+ const node=el('prompt-text')
+ try{
+   await navigator.clipboard.writeText(node.textContent.trim())
+   el('copied').textContent='Prompt copied.'
+ }catch{
+   const range=document.createRange()
+   range.selectNodeContents(node)
+   window.getSelection().removeAllRanges()
+   window.getSelection().addRange(range)
+   el('copied').textContent='Prompt selected. Use your device’s Copy command.'
+ }
+}
 function decide(){
- const x=Number(el('pos').value), cm=Number(el('dist').value), lost=el('lost').checked
- el('cm').textContent=cm+' cm'
+ const x=Number(el('pos').value), count=Number(el('area').value), lost=el('lost').checked
+ el('pixels').textContent=count
+ el('dot').style.width=el('dot').style.height=Math.sqrt(count*4/Math.PI)+'px'
  el('dot').hidden=lost
  el('dot').style.left=(5+90*x/159)+'%'
- el('decision').textContent=lost?'Stop — no target':cm<=30?'Stop — obstacle within 30 cm':cm>120?'Stop — outside range window':x<64?'Turn left — right wheel on':x>95?'Turn right — left wheel on':'Forward — both wheels on'
+ el('decision').textContent=lost||count<80?'Stop — no clear target':count>=2400?'Stop — target fills 12.5% or more':x<64?'Turn left — right wheel on':x>95?'Turn right — left wheel on':'Forward — both wheels on'
 }
 document.querySelectorAll('input').forEach(input=>input.oninput=decide)
 decide()

@@ -1,14 +1,16 @@
 #include <Arduino.h>
-#include <Wire.h>
 #include <esp_camera.h>
-#include <Adafruit_VL53L0X.h>
 #include "track.h"
 
-// Freenove ESP32-S3 WROOM camera board. The camera uses timer 0 and SCCB port 1.
-constexpr int LEFT=38, RIGHT=40, SLEEP_PIN=47, ARM=42;
-constexpr int L_CH=4, R_CH=5;
-Adafruit_VL53L0X tof;
+constexpr int LEFT=38, RIGHT=40, ARM=42, L_CH=4, R_CH=5;
+constexpr int L_ZERO=1500, R_ZERO=1500, L_STEP=80, R_STEP=-80;
 bool ready=false, seenOpen=false;
+rook::Model model;
+
+void wheels(rook::Drive d){
+    ledcWrite(L_CH,((L_ZERO+d.left*L_STEP)*65536UL+10000)/20000);
+    ledcWrite(R_CH,((R_ZERO+d.right*R_STEP)*65536UL+10000)/20000);
+}
 
 bool startCamera() {
     camera_config_t c={};
@@ -26,56 +28,47 @@ bool startCamera() {
     return esp_camera_init(&c)==ESP_OK;
 }
 
-void setup() {
-    pinMode(SLEEP_PIN,OUTPUT);
-    digitalWrite(SLEEP_PIN,LOW);
-    pinMode(ARM,INPUT_PULLUP);
-    for (int pin : {39,41,LEFT,RIGHT}) {
-        pinMode(pin,OUTPUT);
-        digitalWrite(pin,LOW);
-    }
+void setup(){
     Serial.begin(115200);
-    if (!psramFound() || !startCamera()) {
-        Serial.println("Check PSRAM and camera. Drive disabled.");
+    pinMode(ARM,INPUT_PULLUP);
+    if(!psramFound() || !startCamera()) {
+        Serial.println("Check camera and PSRAM. Drive disabled.");
         return;
     }
-    if (!Wire.begin(1,2) || !tof.begin(0x29,false,&Wire)) {
-        Serial.println("Check VL53L0X. Drive disabled.");
-        return;
-    }
-    if (!ledcSetup(L_CH,1000,8) || !ledcSetup(R_CH,1000,8)) return;
+    if(!ledcSetup(L_CH,50,16) || !ledcSetup(R_CH,50,16)) return;
+    wheels({0,0});
     ledcAttachPin(LEFT,L_CH);
     ledcAttachPin(RIGHT,R_CH);
     ready=true;
-    Serial.println("Leave arm jumper open until readings look good.");
+    Serial.println("Open arm jumper. Optional b=background, t=target, r=reset.");
 }
 
-void loop() {
-    if (!ready) { delay(250); return; }
-    // Never drive while waiting on a sensor. Discard any queued frame.
-    if (digitalRead(ARM)==HIGH) seenOpen=true;
+void loop(){
+    if(!ready){delay(250);return;}
+    wheels({0,0});
+    const bool open=digitalRead(ARM)==HIGH;
+    if(open)seenOpen=true;
     auto old=esp_camera_fb_get();
-    if (!old) return;
+    if(!old)return;
     esp_camera_fb_return(old);
-    uint32_t start=millis();
+    const uint32_t start=millis();
     auto frame=esp_camera_fb_get();
-    if (!frame) return;
-    auto target=rook::detect(frame->buf,frame->len);
-    esp_camera_fb_return(frame);
-    VL53L0X_RangingMeasurementData_t sample={};
-    bool valid=tof.rangingTest(&sample,false)==0 && sample.RangeStatus==0;
-    bool armed=seenOpen && digitalRead(ARM)==LOW;
-    int mm=sample.RangeMilliMeter;
-    auto drive=rook::steer(target,mm,valid,armed,millis()-start);
-    if (drive.left || drive.right) {
-        ledcWrite(L_CH,drive.left);
-        ledcWrite(R_CH,drive.right);
-        digitalWrite(SLEEP_PIN,HIGH);
-        for (int i=0; i<12 && digitalRead(ARM)==LOW; ++i) delay(5);
-        digitalWrite(SLEEP_PIN,LOW);
-        ledcWrite(L_CH,0);
-        ledcWrite(R_CH,0);
+    if(!frame)return;
+    while(Serial.available()){
+        int c=Serial.read();
+        if(!open || digitalRead(ARM)!=HIGH || frame->len!=rook::W*rook::H*2)continue;
+        if(c=='b'||c=='t')model.train(frame->buf,c=='t');
+        if(c=='r')model=rook::Model{};
     }
-    Serial.printf("x=%d red=%d mm=%d valid=%d armed=%d L=%d R=%d\n",
-                  target.x,target.pixels,mm,valid,armed,drive.left,drive.right);
+    auto target=rook::detect(frame->buf,frame->len,model);
+    esp_camera_fb_return(frame);
+    bool armed=seenOpen && !open && digitalRead(ARM)==LOW;
+    auto d=rook::steer(target,armed,millis()-start);
+    if(d.left || d.right){
+        wheels(d);
+        for(int i=0;i<12 && digitalRead(ARM)==LOW;i++)delay(5);
+        wheels({0,0});
+    }
+    Serial.printf("x=%d pixels=%d samples=%d armed=%d L=%d R=%d\n",
+                  target.x,target.pixels,model.hasGoal+model.hasBackground,armed,d.left,d.right);
 }

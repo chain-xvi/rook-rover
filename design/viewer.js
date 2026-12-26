@@ -13,18 +13,38 @@ if (ctx) {
  const rim=new T.DirectionalLight(0xe4eeff,1.65)
  rim.position.set(200,150,-150)
  scene.add(model.root,sun,rim,new T.HemisphereLight(0xffffff,0xdfd7d2,1.83))
+ const select=document.querySelector('#focus'), note=document.querySelector('#note')
+ const notes={
+   all:'M1 · 80 × 92 mm platform with rear skid. Concept only. Exploded gaps are exaggerated. Select a module for its parts list.',
+   mount:'M2 · Four 12 mm M3 posts, eight M3 × 8 screws and eight washers. Confirm the kit hole pattern and thread depth.',
+   vision:'E1 · Disconnect power and unplug the harness. Release the board clips and camera bracket together. Protect the ribbon.',
+   drive:'D1 · Two snap saddles, two continuous servos, two matching horns, two 50 mm wheels with tyres and two centre screws. Integral rear skid.',
+   power:'P1 · Protected battery in side clips, switched power module and factory harnesses. Cable routes are schematic.'
+ }
  let yaw=.66,pitch=.41,amount=0,target=0,raf=0
  function draw(){
    const w=stage.clientWidth,h=stage.clientHeight
    if(!w||!h)return
-   const scale=Math.max(210+amount*68,258*h/w)
+   const focus=select.value
+   model.explode(amount,focus)
+   const bounds=new T.Box3()
+   for (const g of model.root.children) if(g.visible) bounds.expandByObject(g)
+   const center=bounds.getCenter(new T.Vector3())
+   const size=bounds.getSize(new T.Vector3())
+   const width=Math.abs(size.x*Math.cos(yaw))+Math.abs(size.z*Math.sin(yaw))
+   const depth=Math.abs(size.z*Math.cos(yaw))+Math.abs(size.x*Math.sin(yaw))
+   const height=size.y*Math.cos(pitch)+depth*Math.abs(Math.sin(pitch))
+   const scale=Math.max(height,width*h/w)*1.09
+   const unit=scale/h*80>25?40:20
+   const ruler=document.querySelector('#ruler')
+   ruler.style.width=(unit*h/scale)+'px'
+   ruler.textContent=unit+' mm'
    camera.top=scale/2;camera.bottom=-scale/2
    camera.right=scale*w/h/2;camera.left=-camera.right
    camera.updateProjectionMatrix()
-   const cy=55+amount*39
-   camera.position.set(600*Math.sin(yaw)*Math.cos(pitch),cy+600*Math.sin(pitch),600*Math.cos(yaw)*Math.cos(pitch))
-   camera.lookAt(0,cy,0)
-   model.explode(amount)
+   const cy=center.y
+   camera.position.set(center.x+600*Math.sin(yaw)*Math.cos(pitch),cy+600*Math.sin(pitch),center.z+600*Math.cos(yaw)*Math.cos(pitch))
+   camera.lookAt(center)
    renderer.render(scene,camera)
  }
  function fit(){
@@ -48,14 +68,21 @@ if (ctx) {
    if(!raf)update()
  }
  button.onclick=()=>split(1-target)
- document.querySelector('#home').onclick=()=>{yaw=.66;pitch=.41;split(0);draw()}
+ select.onchange=()=>{
+   note.textContent=notes[select.value]
+   yaw=.66
+   pitch=select.value==='drive'?-.46:select.value==='mount'?.23:.41
+   split(select.value==='all'?0:1)
+ }
+ document.querySelector('#home').onclick=()=>{select.value='all';select.onchange()}
+ note.textContent=notes.all
  let prev=null
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);prev=e}
  canvas.onlostpointercapture=()=>prev=null
  canvas.onpointermove=e=>{
    if(!prev)return
    yaw-=(e.clientX-prev.clientX)*.011
-   pitch=Math.max(.08,Math.min(1.38,pitch+(e.clientY-prev.clientY)*.008))
+   pitch=Math.max(-1.38,Math.min(1.38,pitch+(e.clientY-prev.clientY)*.008))
    prev=e;draw()
  }
  canvas.onkeydown=e=>{

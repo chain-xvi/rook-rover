@@ -57,3 +57,28 @@ input[type=range]{flex:1}
 footer div{padding-block:36px;font-size:14px}
 @media(max-width:840px){
 .hero,.block{grid-template-columns:1fr;gap:32px}.links{display:none}.wrap{width:calc(100% - 44px)}nav{height:66px}.hero{padding-block:38px}.introtext{max-width:40ch;padding:0}.facts{grid-template-columns:1fr 1fr}.actions{margin-top:24px;gap:16px}.tools span{display:none}figcaption{padding:8px 12px 12px}.block{padding-block:64px}h1{margin:12px 0 16px}.parts>*{font-size:15px}.tools button{min-height:40px}dt,.label{font-size:11px}.actions{font-size:14px}.cta{padding:13px 15px}}
+#focus{display:none;max-width:100%;font:inherit;font-size:14px;padding:8px;color:inherit;background:var(--paper);border:1px solid #bcbeb6;border-radius:6px}
+.ready+figcaption #focus{display:block}
+#note{background:#eff0ea;padding:12px 18px;font-size:14px;max-width:none;border-radius:0 0 10px 10px;min-height:68px}
+#note:empty{display:none}
+details{border-top:1px solid var(--line);padding:17px 0}
+summary{font-size:19px;cursor:pointer;font-weight:500;letter-spacing:-.03em}
+details p,#copied{margin-top:12px;font-size:16px;max-width:60ch}
+.stack{display:flex;align-items:center;gap:12px;margin:14px 0}
+.stack img{width:30%;max-width:145px}
+.stack ul{margin:0;padding:0;list-style:none;flex:1}
+.stack li{padding-block:7px;font-size:15px}
+details .actions{margin-top:16px}
+details .actions .under{margin-top:0}
+#prompt-text{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;margin:0;padding:22px;border:1px solid var(--line);background:#eff0ea;border-radius:10px;font:14px/1.6 ui-monospace,Menlo,monospace}
+#copy{border:0;font:inherit}
+#copy:hover{background:#333}
+@media(max-width:840px){#focus{font-size:16px}.stack li{font-size:14px}.block{grid-template-columns:minmax(0,1fr)}#prompt-text{padding:16px}.intro .actions{gap:12px}}
+h1{font-size:clamp(72px,8.5vw,120px);line-height:.9;letter-spacing:-.08em}
+#ruler{position:absolute;display:none;left:15px;bottom:10px;font:11px/1.6 ui-monospace,monospace;text-align:center;border-bottom:2px solid currentColor;white-space:nowrap;pointer-events:none}
+#ruler:before,#ruler:after{content:"";position:absolute;height:8px;bottom:-4px;width:2px;background:currentColor}
+#ruler:before{left:0}#ruler:after{right:0}
+.ready #ruler{display:block}
+#pixels{min-width:4ch}
+#prompt-text{overflow-wrap:anywhere;white-space:pre-wrap}
+@media(max-width:840px){h1 br{display:none}h1{font-size:clamp(52px,14vw,85px)}}

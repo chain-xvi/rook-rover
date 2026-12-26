@@ -1,0 +1,15 @@
+<svg viewBox="0 0 140 238" xmlns="http://www.w3.org/2000/svg">
+<defs><g id="joint">
+<rect x="57" y="6" width="26" height="13" rx="2" fill="#535853"/>
+<path d="M64 6v6h12V6" fill="#1e201e"/>
+<rect x="63" y="19" width="14" height="33" fill="#92958f"/>
+<path stroke="#454846" stroke-dasharray="14 3" d="M63 22h14M63 25h14M63 28h14M63 31h14M63 34h14M63 37h14M63 40h14M63 43h14M63 46h14M63 49h14"/>
+<path d="M54 19h8v3h-8zM78 19h8v3h-8z" fill="#aaa" stroke="#555"/>
+<path d="M10 22h51v13H10zM79 22h51v13H79z" fill="#ff511b"/>
+</g></defs>
+<path d="M56 35h7v26h14V35h7v168h-7v-26H63v26h-7z" fill="#c39243" stroke="#936729"/>
+<path d="M60 62v114M80 62v114" stroke="#eac689" stroke-width="2"/>
+<use href="#joint"/><use href="#joint" transform="translate(140 238) rotate(180)"/>
+<path d="M43 35h-9v168h9" fill="none" stroke="#666"/>
+<text transform="translate(26 120) rotate(-90)" text-anchor="middle" font-family="Arial,sans-serif" font-size="13">12 mm</text>
+</svg>

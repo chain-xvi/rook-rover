@@ -4,11 +4,12 @@ import {PNG} from 'pngjs'
 import {writeFileSync} from 'node:fs'
 import {build} from './model.js'
 const model=build()
+model.explode(0)
 const W=1440,H=1152, png=new PNG({width:W,height:H})
 const depth=new Float32Array(W*H).fill(Infinity)
-const camera=new T.OrthographicCamera(-135,135,108,-108,1,1600)
+const camera=new T.OrthographicCamera(-90,90,72,-72,1,1600)
 camera.position.set(380,310,490)
-camera.lookAt(0,55,0)
+camera.lookAt(0,38,0)
 camera.updateMatrixWorld()
 model.root.updateMatrixWorld()
 const sun=new T.Vector3(-.25,1,.6).normalize()
@@ -36,9 +37,18 @@ function triangle(a,b,c,material){
  }
 }
 model.root.traverse(m=>{
- if(!m.isMesh)return
+ if(!m.isMesh || !m.parent.visible)return
  const pos=m.geometry.attributes.position, index=m.geometry.index
  const vertex=i=>new T.Vector3().fromBufferAttribute(pos,index?index.getX(i):i).applyMatrix4(m.matrixWorld)
  for(let i=0;i<(index||pos).count;i+=3) triangle(vertex(i),vertex(i+1),vertex(i+2),m.material)
 })
+// At 1440 px across 180 model mm the 20 mm scale spans exactly 160 pixels.
+function ink(x,y,w,h){
+ for(let u=x;u<x+w;u++)for(let v=y;v<y+h;v++)
+   png.data.set([40,41,38,255],4*(u+W*v))
+}
+ink(60,H-56,160,6)
+for(const x of [60,140,220])ink(x-3,H-66,6,26)
+const letters=['11110/00001/00001/01110/10000/10000/11111','01110/10001/10001/10001/10001/10001/01110','00000/00000/11010/10101/10101/10101/10101']
+for(const [x,i] of [[68,0],[104,1],[147,2],[183,2]]) letters[i].split('/').forEach((row,r)=>[...row].forEach((v,c)=>{if(v==='1')ink(x+c*6,H-122+r*6,6,6)}))
 writeFileSync('docs/rook.png',PNG.sync.write(png))

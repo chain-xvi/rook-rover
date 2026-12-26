@@ -1,52 +1,43 @@
-# Rook · Bring-up
+# Rook Mini · Connections and first run
 
-[Parts and source links](PARTS.md) · [3D view and steering demo](https://chain-xvi.github.io/rook-rover/)
+[Model](https://chain-xvi.github.io/rook-rover/#model) · [Order checklist](PARTS.md) · [Mechanical steps](MECHANICS.md) · [Shopping and assembly prompt](docs/prompt.txt)
 
-## 1. Start with the wheels raised
+**Reference firmware only.** A complete kit has yet to be verified. Obtain its connector diagram, battery and charger ratings, fastener list and programming instructions before assembly. Require a factory harness. Never infer a plug's polarity from its shape or wire colour.
 
-Disconnect both supplies before wiring. Leave the AA holder switched off and the arm jumper open. Attach the TT motors to opposite sides of the chassis. Mount the caster at the rear. Secure the camera at the front facing slightly down, with the VL53L0X below it looking straight ahead. Nothing should block its two apertures. Fasten the battery holder, USB bank and cables clear of the wheels. Keep the motor switch accessible. The render shows approximate placement only.
+## 1. Assemble with power disconnected
 
-## 2. Wire by GPIO label
+Follow the [mechanical sequence](MECHANICS.md). Match the controller to the [Freenove pinout](https://github.com/Freenove/Freenove_ESP32_S3_WROOM_Board/blob/main/ESP32S3_Pinout.png) and the [firmware](src/main.cpp). These are logical endpoints for the proposed board. The actual plug positions and power ratings must come from the selected kit.
 
-This mapping assumes the [Freenove ESP32-S3 WROOM board](https://github.com/Freenove/Freenove_ESP32_S3_WROOM_Board) and a [DRV8833 module with a sleep pin](https://learn.adafruit.com/adafruit-drv8833-dc-stepper-motor-driver-breakout-board/pinouts). Verify the board revision and motor current ratings before connecting power.
+| From | To | Check |
+|---|---|---|
+| Camera ribbon | Dedicated camera socket | Verify contact side and latch with power off |
+| GPIO 38 | Left servo signal | 3.3 V logic, 50 Hz PWM |
+| GPIO 40 | Right servo signal | Same signal requirements |
+| GPIO 42 | Removable arm link to controller GND | Open at boot, internal pull-up. Never apply 5 V |
+| Protected pack | Matching switched power module input | Exact pack voltage, chemistry, polarity and keyed connector |
+| Regulated servo branch | Both servo supply and return pins | 5 V target only for compatible units. Verify both peak loads together and the harness current rating |
+| Controller supply branch | Approved board power input | Verify voltage and USB isolation with vendor. Keep motor current out of board pins |
+| Common return | Controller GND and both servo grounds | Signal reference shared across power branches |
+| Matched charger | Specified pack charging port | Use the supplied charging procedure with drive power off |
 
-| Source | Destination |
-|---|---|
-| Camera ribbon | Dedicated camera socket, following the board guide |
-| ESP32 3V3 and GND | 3.3 V compatible VL53L0X VIN and GND |
-| GPIO 1 and 2 | Sensor SDA and SCL respectively |
-| GPIO 38 and 39 | DRV8833 AIN1 and AIN2 |
-| GPIO 40 and 41 | DRV8833 BIN1 and BIN2 |
-| GPIO 47 | Driver nSLEEP / SLP, low disables outputs |
-| ESP32 GND | Driver GND, shared with AA negative |
-| Switched AA positive | Driver VM only |
-| AOUT1 and AOUT2 | Left motor leads |
-| BOUT1 and BOUT2 | Right motor leads |
-| GPIO 42 | Removable jumper to GND for arming, initially open |
+See [Adafruit's servo supply guidance](https://learn.adafruit.com/using-servos-with-circuitpython/hardware) and [Pololu's servo signal overview](https://www.pololu.com/blog/16/electrical-characteristics-of-servos-and-introduction-to-the-servo-control-interface). If any voltage, peak load or contact is unknown, leave power off. A kit with a different board or DC motor driver needs its own mapping and firmware.
 
-Power the controller over USB from the computer during setup or the 5 V power bank during floor runs. The AA pack powers the driver separately. Join grounds only. Keep motor voltage away from logic pins. Never power a motor from the ESP32. Use a breakout with nSLEEP held low by default and no hard connection to VM. The physical switch cuts motor power even if the program hangs.
+## 2. Test the camera by itself
 
-## 3. Flash with motor power off
-
-Use the board's USB serial connection and a data cable. From this repo with PlatformIO Core installed, run each command in order.
+Disconnect the drive supply and battery. Leave the arm link open. For a confirmed compatible Freenove board, connect only its programming USB port using a data cable. Run these commands from the repository with PlatformIO installed.
 
 ```sh
 pio run
-pio run -t upload
-pio device monitor -b 115200
+pio run --target upload
+pio device monitor --baud 115200
 ```
 
-Wait for the prompt to leave the arm jumper open. If the sensor check fails, expect no motion. Check the ribbon with power removed, board type, PSRAM, I²C pins and sensor supply. Firmware uses standard Wire on port 0. Camera control uses port 1 in the pinned framework.
+Check camera and PSRAM initialization. Move a red object across the frame. The reported x coordinate should increase from left to right. While disarmed, send `b` with background in the centre and `t` with the target filling the central 16 × 16 patch. These samples train a simple colour classifier. One sample alone or two similar samples inhibit motion. Send `r` or reset to restore red. Samples are volatile.
 
-Move a single red object left to right. Expect x to increase from near 0 toward 159. If reversed, correct camera orientation before driving. Check that red pixels rise above 80 and fall below 80 when removed. Place a flat board 50 cm ahead. Expect valid=1 and approximately 500 mm. A featureless open room can produce no valid return. Use a backdrop within 1.2 m.
+## 3. Verify wheel control
 
-## 4. Validate before releasing the rover
-
-1. Keep wheels off the floor. Confirm armed=0. With the AA switch on and the jumper open, both wheels must stay still. If either moves, switch off immediately.
-2. Show the camera a red object and a valid range of 31–120 cm. Fit the GPIO 42 jumper to GND after boot. A centered target should give short forward bursts on both wheels. Remove the jumper to disarm. If a motor runs backwards, disconnect both sources before swapping that motor's leads.
-3. For a left target, the right wheel alone should turn. Check the opposite direction. Hide the target, then block the sensor within 30 cm. Confirm both commands go to zero in each case.
-4. Switch off and disarm. Move to a clear level floor away from stairs, pets and people. Repeat at low speed with the motor switch in reach. With the jumper fitted the rover can restart when the target or valid range returns.
-
-## Limits to measure
-
-The firmware rejects stale samples over 300 ms, invalid readings, ranges outside 301–1200 mm and red coverage outside 80–4800 pixels. It pulses for up to about 60 ms before sampling again. Sleeping the driver lets the wheels coast. **30 cm is the cutoff for new commands, not a guaranteed stopping distance.** Record the real stopping gap across ten runs before increasing speed. Watch for stalls at low duty and shut off promptly. This is supervised indoor experimentation with one forward beam, no cliff detection and no mapping.
+1. Disconnect USB before fitting the onboard supply unless the kit explicitly supports simultaneous inputs. With the switch off, connect the checked leads and secure the rover with wheels raised. Follow the vendor's charging and startup procedure.
+2. Start with the arm link open. Both wheels should remain stationary. If either creeps, switch off and calibrate the corresponding neutral pulse in `src/main.cpp`. The prototype starts at 1500 µs. Verify direction and adjust signed offsets for mirrored motors.
+3. Once the board has observed an open link, close it with the supplied connector. The camera reads 160 × 120 pixels. At 80–2399 matching pixels the expected commands are right wheel only for x below 64, both for 64–95, and left only above 95. Remove the target and open the arm link. Test both stop conditions separately.
+4. At 2400 pixels, too few pixels, or a processing interval above 300 ms, the controller requests neutral. This is a software command. Keep the physical switch accessible. Cut drive power if any test fails.
+5. On a clear, level floor away from drops, run one short supervised follow test. Record motion after the target disappears. Switch off drive power, disconnect as directed by the kit manual, then inspect the mounts. The camera cannot measure distance or guarantee collision avoidance.

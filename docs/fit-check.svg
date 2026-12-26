@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+<rect width="210" height="297" fill="white"/>
+<g fill="#191a18" font-family="Arial,sans-serif" font-size="4">
+<text x="20" y="23" font-size="7" font-weight="bold">ROOK  /  CAMERA CARRIER</text>
+<text x="20" y="33">Trial fit • all dimensions in mm • print A4 at actual size (100%)</text>
+<g transform="translate(65 70)">
+<g stroke="#191a18" fill="none" stroke-width=".2"><rect width="80" height="52" rx="3"/><circle cx="6" cy="6" r="1.8"/><circle cx="6" cy="46" r="1.8"/><circle cx="74" cy="6" r="1.8"/><circle cx="74" cy="46" r="1.8"/></g>
+<g stroke="#555" stroke-width=".15" fill="none"><path d="M3 6h6 M6 3v6"/><path d="M3 46h6 M6 43v6"/><path d="M71 6h6 M74 3v6"/><path d="M71 46h6 M74 43v6"/>
+<path d="M6 3V-10 M74 3V-10 M6 -8h68 M3 6H-10 M3 46H-10 M-8 6v40"/>
+</g>
+<g text-anchor="middle">
+<text x="40" y="-11">68 centres</text><text x="-14" y="26">40</text>
+<text x="40" y="20">80 × 52 × 3 plate</text>
+<text x="40" y="28">4 × Ø3.6 clearance</text>
+<text x="40" y="43">FRONT ↓</text></g></g>
+<path d="M20 155v-6m0 3h50m0-3v6" stroke="#191a18" fill="none" stroke-width=".25"/>
+<text x="76" y="153">50 mm scale check</text>
+<text x="20" y="170">1. Measure the scale bar. Reject a scaled print.</text>
+<text x="20" y="179">2. Cut out the paper rectangle. Match all four centres to open chassis holes.</text>
+<text x="20" y="188">3. Check both faces for screw access, cable bends, wheel clearance and battery removal.</text>
+<text x="20" y="197">4. If the holes miss, choose a matching factory carrier before ordering.</text>
+<text x="20" y="213" font-weight="bold">Concept fit check only. Do not drill the chassis or a circuit board from this sheet.</text>
+</g></svg>

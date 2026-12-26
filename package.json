@@ -3,12 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild design/viewer.js --minify --bundle --outfile=docs/rover.js",
+    "build": "node design/publish.js && node design/template.js && node design/render.js && esbuild design/viewer.js --minify --bundle --outfile=docs/rover.js",
     "render": "node design/render.js"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
-    "three": "0.188.0",
-    "pngjs": "7.0.0"
+    "pngjs": "7.0.0",
+    "three": "0.188.0"
   }
 }
