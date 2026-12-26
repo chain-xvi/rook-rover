@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rook — Autonomous camera rover</title>
+<meta name="description" content="Build a two-wheel ESP32-S3 rover that tracks a red object and stops for obstacles. Explore the 3D design, control logic, parts and firmware.">
+<meta property="og:image" content="https://chain-xvi.github.io/rook-rover/rook.png">
+<link rel="icon" href="rook.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="rover.js"></script>
+</head>
+<body>
+<header><nav class="wrap"><a class="brand" href="#"><img alt="" src="rook.svg" width="32" height="32">ROOK</a>
+<div class="links"><a href="#logic">Controller</a><a href="#parts">Parts</a><a href="#log">Build log</a></div>
+<a class="gh" href="https://github.com/chain-xvi/rook-rover">GitHub ↗</a></nav></header>
+<main>
+<section class="hero wrap">
+<div class="intro">
+<p class="label"><i></i> Robotics &nbsp;/&nbsp; Project 01</p>
+<h1>Rook<span>.</span></h1>
+<p class="introtext">A two-wheel rover that follows a red target. A camera guides the turns. A distance sensor tells it when to stop.</p>
+<div class="actions"><a class="cta" href="#parts">Explore parts ↓</a><a class="under" href="https://github.com/chain-xvi/rook-rover/blob/main/BUILD.md">Build guide ↗</a></div>
+</div>
+<figure>
+<div id="stage">
+<img src="rook.png" alt="Rook concept with two treaded wheels, a raised camera and a forward range sensor">
+<canvas tabindex="0" aria-label="Rook 3D model. Drag or use left and right arrow keys to rotate."></canvas>
+</div>
+<figcaption><span class="label">3D concept</span><div class="tools"><span>Drag to rotate</span><button id="layers" aria-pressed="false">Explode</button><button id="home">Reset</button></div></figcaption>
+</figure>
+</section>
+<dl class="facts wrap">
+<div><dt>Controller</dt><dd>ESP32-S3</dd></div><div><dt>Vision</dt><dd>OV2640</dd></div><div><dt>Range sensor</dt><dd>VL53L0X</dd></div><div><dt>Build status</dt><dd>Pre-build</dd></div>
+</dl>
+<section class="block wrap" id="logic">
+<div><p class="label">01 &nbsp; / &nbsp; Autonomy</p><h2>Follow the red.</h2><p>Move the simulated target and change the distance reading to see what the wheels would do. The firmware runs this decision onboard.</p>
+<a class="under" href="https://github.com/chain-xvi/rook-rover/blob/main/include/track.h">Read the controller ↗</a></div>
+<div class="sim">
+<div class="view"><div id="dot"></div><span>160 × 120 &nbsp; / &nbsp; Simulation</span></div>
+<label>Target position <input id="pos" type="range" min="0" max="159" value="44"></label>
+<label>Distance <input id="dist" type="range" min="10" max="130" value="65"><output id="cm">65 cm</output></label>
+<label><input id="lost" type="checkbox"> Hide target</label>
+<p id="decision" aria-live="polite"></p>
+</div></section>
+<section class="block wrap" id="parts">
+<div><p class="label">02 &nbsp; / &nbsp; Hardware</p><h2>Parts list.</h2>
+<p>€50 delivered is the goal. These amounts are shopping targets in euros. Shipping, VAT and stock still need verification.</p><a class="under" href="https://github.com/chain-xvi/rook-rover/blob/main/PARTS.md">Compatibility checklist ↗</a></div>
+<div class="parts">
+<a href="https://store.freenove.com/products/fnk0085">ESP32-S3 board + OV2640 ↗<b>€15</b></a>
+<a href="https://www.cytron.io/p-2wd-smart-robot-car-chassis">2WD chassis, two TT motors, caster ↗<b>€8</b></a>
+<a href="https://www.ti.com/product/DRV8833">DRV8833 motor driver ↗<b>€3</b></a>
+<a href="https://www.pololu.com/product/2490">VL53L0X breakout ↗<b>€4</b></a>
+<div>Switched 3×AA holder and cells<b>€4</b></div>
+<div>5 V USB power bank<b>€7</b></div>
+<div>Wiring, USB data cable, fixings and driver<b>€5</b></div>
+<div>Delivery allowance<b>€4</b></div>
+<div class="total">Target total<b>€50</b></div>
+</div></section>
+<section class="block wrap" id="log">
+<div><p class="label">03 &nbsp; / &nbsp; Build log</p><h2>From code<br>to carpet.</h2><p>The model shows the planned layout. Wheel speed, braking distance and camera performance still need real-world measurements.</p></div>
+<ol>
+<li><small>01 / Complete</small><h3>Design and firmware</h3><p>ESP32-S3 firmware compiled. Synthetic red pixels, steering and stop conditions passed desktop tests.</p></li>
+<li><small>02 / Next</small><h3>Bench validation</h3><p>Check camera orientation and range readings. Raise the wheels, then verify motor direction and disarming.</p></li>
+<li><small>03 / Planned</small><h3>First autonomous run</h3><p>Follow a red ball across the floor. Remove the ball, then repeat with a cardboard barrier. Record where Rook stops.</p></li>
+</ol></section>
+</main>
+<footer><div class="wrap"><a href="#">↑ Back to top</a><a href="https://github.com/chain-xvi/rook-rover">chain-xvi / rook-rover ↗</a></div></footer>
+<script>
+const el=id=>document.getElementById(id)
+function decide(){
+ const x=Number(el('pos').value), cm=Number(el('dist').value), lost=el('lost').checked
+ el('cm').textContent=cm+' cm'
+ el('dot').hidden=lost
+ el('dot').style.left=(5+90*x/159)+'%'
+ el('decision').textContent=lost?'Stop — no target':cm<=30?'Stop — obstacle within 30 cm':cm>120?'Stop — outside range window':x<64?'Turn left — right wheel on':x>95?'Turn right — left wheel on':'Forward — both wheels on'
+}
+document.querySelectorAll('input').forEach(input=>input.oninput=decide)
+decide()
+</script>
+</body></html>
