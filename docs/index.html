@@ -7,8 +7,8 @@
 <meta name="description" content="Build a two-wheel ESP32-S3 rover that tracks colour on an 80 × 92 mm base. Explore the 3D design, control logic, parts and firmware.">
 <meta property="og:image" content="https://chain-xvi.github.io/rook-rover/rook.png">
 <link rel="icon" href="rook.svg">
-<link rel="stylesheet" href="style.css">
-<script defer src="rover.js"></script>
+<link rel="stylesheet" href="style.css?v=mini2">
+<script defer src="rover.js?v=mini2"></script>
 </head>
 <body>
 <header><nav class="wrap"><a class="brand" href="#"><img alt="" src="rook.svg" width="32" height="32">ROOK MINI</a>
@@ -24,7 +24,7 @@
 </div>
 <figure id="model">
 <div id="stage">
-<img src="rook.png" alt="Rook Mini with cardboard wheels and 20 mm scale bar">
+<img src="rook.png?v=mini2" alt="Rook Mini with cardboard wheels and 20 mm scale bar">
 <canvas tabindex="0" aria-label="Rook 3D model. Drag or use left and right arrow keys to rotate."></canvas><span id="ruler" aria-hidden="true">20 mm</span>
 </div>
 <figcaption><span class="label">3D concept</span><select id="focus" aria-label="Isolate a module"><option value="all">Full rover</option><option value="mount">Screws &amp; posts</option><option value="vision">Camera deck</option><option value="drive">Drivetrain</option><option value="power">Power &amp; wiring</option></select><div class="tools"><span>Drag to rotate</span><button id="layers" aria-pressed="false">Explode</button><button id="home">Reset</button></div></figcaption><p id="note" aria-live="polite"></p>
