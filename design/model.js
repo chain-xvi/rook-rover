@@ -1,3 +1,4 @@
+import {steps,order} from './steps.js'
 import {bridge as b,posts} from './bridge.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -16,12 +17,23 @@ export function build(){
  const rubber=0x202329, tread=0x303239, black=0x131519, white=0xe6e5d9, alloy=0xb3b6b9,
        orange=0xff5216, dark=0x363941, gold=0xcd954a, pcb=0x124b4a, blue=0x2050ae
  const materials=new Map()
+ let part='base', travel=1
+ const highlight=new T.MeshStandardMaterial({color:0x00b8a5,emissive:0x00443c,roughness:.48})
+ const through=highlight.clone()
+ through.transparent=true
+ through.depthTest=false
+ through.depthWrite=false
+ const context=new T.MeshStandardMaterial({color:0xb1b5b4,roughness:.7,transparent:true,opacity:.36,depthWrite:false})
+ const meshes=[]
  function add(g,geometry,x,y,z,color){
    if(!materials.has(color)) materials.set(color,new T.MeshStandardMaterial({
      color,roughness:color===alloy?.33:.66, metalness:color===alloy?.52:.08
    }))
    const m=new T.Mesh(geometry,materials.get(color))
    m.castShadow=m.receiveShadow=true
+   if(order[part]===undefined)throw new Error('Missing guide step '+part)
+   m.userData={step:order[part],material:m.material,x,y,z,travel}
+   meshes.push(m)
    g.add(m); m.position.set(x,y,z); return m
  }
  function box(g,x,y,z,w,h,d,c,r=0){
@@ -35,7 +47,8 @@ export function build(){
  }
  function cable(points,c,r=.88){
    const path=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)))
-   add(loom,new T.TubeGeometry(path,34,r,8,false),0,0,0,c)
+   const lead=add(loom,new T.TubeGeometry(path,34,r,8,false),0,0,0,c)
+   lead.userData.path=path
  }
  // Perforated plates. Extrude along local Z, then lay flat.
  function plate(g,w,d,y,z,color){
@@ -74,18 +87,21 @@ export function build(){
  // All layout coordinates in mm, +Z forward. One small 360° servo per wheel.
  const wheels=group(0,'wheels'), hubs=group(0,'screws')
  for(const s of [-1,1]){
+   const key=s>0?'L':'R'
+   part='motor'+key
    const x=s*25
    box(drive,x,24,12,24,12.2,23,blue,1.3)
    box(drive,s*37.6,24,12,1.5,12,29,blue)
    // One moulded snap saddle per servo. Outer flanges grip the body.
    box(mounts,x,32,12,23,4,22,white,.6)
    for(const z of [-.6,24.6]){
-     box(mounts,x,25,z,22,17,2,white,.5)
-     box(mounts,x,17,z+(z<0?1:-1),22,2,4,white,.4)
+     box(mounts,x,25,z,14,17,2,white,.5)
+     box(mounts,x,17,z+(z<0?1:-1),14,2,4,white,.4)
    }
    box(drive,x,24,9,24.5,13,4,black,.4)
    cyl(drive,s*39,25,16,5.5,3.8,blue,'x')
    cyl(drive,s*41,25,16,2.4,4,alloy,'x')
+   part='wheel'+key
    cyl(wheels,s*44.5,25,16,24,3,orange,'x',56)
    cyl(wheels,s*44.5,25,16,25,3.6,rubber,'x',56)
    cyl(wheels,s*46.4,25,16,23.5,.4,orange,'x',56)
@@ -96,26 +112,37 @@ export function build(){
      cyl(wheels,s*46.7,25+17*Math.cos(a),16+17*Math.sin(a),2.1,.4,dark,'x',16)
    }
    cyl(wheels,s*46.7,25,16,5,.5,black,'x')
+   part='W'+key
    cyl(hubs,s*46.9,25,16,1.8,1.2,alloy,'x')
    cyl(hubs,s*44,25,16,.9,5,alloy,'x')
    for(let j=0;j<2;j++)box(hubs,s*47.55,25,16,.15,j?2.6:.6,j?.6:2.6,black)
-   for(let j=0;j<3;j++)cable([[s*15,23+j,3],[s*7,20,-7],[s*31,27,-19],[s*30,43,-33],[s*12+j-1,50,-38]], [black,0xe83221,orange][j],.62)
+   part='lead'+key
+   // Route around the outer plate edge rather than through the deck.
+   for(let j=0;j<3;j++)cable([[s*16,23+j,1],[s*12,22,-9],[s*41,27,-18-j*2],[s*43,37,-20-j*2],[s*35,48,-31-j*2],[s*(15+j),53,-39],[s*(15+j),50,-39]], [black,0xe83221,orange][j],.62)
+   box(loom,s*16,51,-39,7,3,4,black,.4)
  }
+ part='base'
  // Integral rear skid with a smooth foot.
- for(const s of [-1,1])box(drive,s*7,18,-34,3,32,14,dark,1)
- box(drive,0,2,-34,17,4,17,white,1.9)
+ for(const s of [-1,1])box(deck,s*7,18,-34,3,32,14,dark,1)
+ box(deck,0,2,-34,17,4,17,white,1.9)
  const base=34, tray=base+b.thick+b.post
  plate(deck,80,92,base,0,orange)
+ part='tray'
  plate(vision,b.width,b.depth,tray,b.centerZ,dark)
- for(const [x,v] of posts){
-   const z=b.centerZ+v
-   ring(pillars,x,37,z,3.18,1.5,b.post,gold,6)
-   ring(rings[0],x,base-b.washer,z,3.5,1.6,b.washer,white)
-   ring(rings[1],x,tray+b.thick,z,3.5,1.6,b.washer,white)
-   bolt(upper,x,tray+b.thick,z,1)
-   bolt(lower,x,base,z,-1)
-
+ for(const joint of steps.filter(s=>s.index!==undefined)){
+   const [x,v]=posts[joint.index], z=b.centerZ+v
+   const top=joint.id[0]==='T'
+   part=joint.id
+   if(!top){
+     travel=-.56
+     ring(pillars,x,37,z,3.18,1.5,b.post,gold,6)
+   }
+   travel=.36
+   ring(rings[+top],x,top?tray+b.thick:base-b.washer,z,3.5,1.6,b.washer,white)
+   travel=1
+   bolt(top?upper:lower,x,top?tray+b.thick:base,z,top?1:-1)
  }
+ part='pack'
  // Prewired protected pack and a plug-in distribution module. Concept dimensions.
  box(power,0,42,-5,50,10,56,dark,2)
  box(power,0,47,-14,32,.5,14,alloy)
@@ -123,18 +150,33 @@ export function build(){
    box(power,x,42,-5,2,10,45,black,.4)
    box(power,x,47.5,-5,5,1,45,black,.4)
  }
+ part='module'
  box(power,0,42,-38,46,9,10,pcb,1)
- for(const x of [-12,12])box(power,x,48,-38,9,5,6,white,.5)
- box(power,0,48,-39,8,4,6,black,.5)
- box(power,1,51,-39,4,3,4,orange,.4)
+ for(const x of [-16,16])box(power,x,48,-39,9,4,6,white,.5)
+ for(const x of [-6,6])box(power,x,48,-36,8,4,5,white,.5)
+ box(power,0,48,-42,7,4,5,black,.5)
+ box(power,0,51,-42,4,3,4,orange,.4)
  box(power,0,42,-44,8,4,4,alloy,.6)
+ for(const x of [-24,24])box(power,x,42,-39,2,10,8,white,.4)
+ part='battery'
+ for(const j of [-1,1])cable([[12+j,43,-33],[12+j,50,-30],[6+j,55,-32],[6+j,51,-36]],j===1?0xcc2929:black,.68)
+ box(loom,6,51,-36,6,3,4,black,.4)
+ part='harness'
+ for(let i=0;i<4;i++){
+   const x=-7.8+i*1.2
+   cable([[x,51,-36],[x,56,-31],[x,60,-10],[x,66,2],[x,64,6]],[black,0xc53129,orange,0xffd24f][i],.56)
+ }
+ box(loom,-6,51,-36,7,3,4,black,.5)
+ box(loom,-6,64,6,8,4,4,black,.5)
+ part='board'
+ box(vision,-6,61,6,9,3,4,white,.5)
+ for(const x of [7,11])cyl(vision,x,62,6,.7,5,gold)
  for(const s of [-1,1]){
-   cable([[s*12,50,-38],[s*9,55,-42],[s*7,63,-29],[s*15,59,5]],s===1?orange:black)
    box(vision,s*18,55,18,9,6,17,white)
    box(vision,s*18,58,2,8,12,2,white,.5)
    box(vision,s*18,62,4,8,2,4,white,.3)
  }
- box(vision,0,62,31,10,.5,10,gold)
+ box(vision,0,61,24,12,2,4,white,.4)
  box(vision,0,59,18,65,2,29,black,1)
  box(vision,-15,62,18,19,4,19,alloy,1)
  for(let i=0;i<7;i++)box(vision,-19+i,64.1,18,.5,.3,9,dark)
@@ -143,6 +185,7 @@ export function build(){
    box(vision,31,62,z,8,4,9,alloy,.8)
    box(vision,35,62,z,.5,2.4,6,black)
  }
+ part='camera'
  box(vision,0,66,34,25,28,2,orange,1)
  box(vision,0,70,36,19,17,2,pcb,1)
  for(const s of [-1,1])box(vision,s*9,70,37,2,14,2,orange)
@@ -150,14 +193,44 @@ export function build(){
  for(const [z,r,d,c] of [[42,6.6,4,dark],[45,6,3,black],[47,5,1,tread],[47.6,4,.7,black],[48,3,.5,0x183553],[48.3,2,.4,0x0b161f]])
    cyl(vision,0,70,z,r,d,c,'z',48)
  cyl(vision,-1,71,48.6,.65,.3,0x8abcdf,'z')
- return {root,explode(value,focus='all'){
-   const names={mount:['posts','upper bolts','lower bolts','upper washers','lower washers','vision','deck'],drive:['drive','mounts','wheels','screws','deck'],power:['power','deck','loom'],vision:['vision','deck']}
+ part='flex'
+ for(let j=-4;j<=4;j++)cable([[j,71,33],[j,70,30],[j,63,27],[j,62,24]],gold,.55)
+ part='arm'
+ box(loom,9,70,6,7,5,4,black,.4)
+ for(const x of [7,11])box(loom,x,67.5,6,1.4,.4,1.4,gold)
+ part='usb'
+ box(loom,41,62,12,12,5,8,black,1)
+ cable([[46,62,12],[53,62,12],[64,61,12],[70,61,12]],black,1.4)
+ part='charge'
+ box(loom,0,42,-52,8,5,12,black,1)
+ cable([[0,42,-58],[0,42,-68],[0,41,-78]],black,1.4)
+ function place(index,spread,ghost){
+   const active=steps[index]
+   for(const [g] of layers){g.visible=true;g.position.set(0,0,0)}
+   for(const mesh of meshes){
+     const d=mesh.userData, current=index===d.step
+     mesh.visible=current || (d.step<index && !steps[d.step].temporary)
+     const showThrough=current && ghost && active.wire
+     mesh.renderOrder=showThrough?2:0
+     mesh.material=showThrough?through:current && index>0?highlight:ghost?context:d.material
+     mesh.position.set(d.x,d.y,d.z)
+     if(current && active.move)mesh.position.addScaledVector(new T.Vector3(...active.move),spread*d.travel)
+   }
+ }
+ return {root,place,meshes,explode(value,focus='all'){
+   for(const mesh of meshes){
+     const d=mesh.userData
+     mesh.renderOrder=0
+     mesh.material=d.material
+     mesh.visible=!steps[d.step].temporary
+     mesh.position.set(d.x,d.y,d.z)
+   }
+   const names={mount:['posts','upper bolts','lower bolts','upper washers','lower washers','vision','deck'],drive:['drive','mounts','wheels','screws','deck'],power:['power','deck','loom','vision','drive'],vision:['vision','deck']}
    for(const [g,k] of layers){
      g.position.y=k*18*value
      g.visible=focus==='all' ? (g!==loom||value<.15) : names[focus].includes(g.name)
    }
    for(const g of [wheels,hubs])for(const mesh of g.children){
-     if(mesh.userData.x===undefined)mesh.userData.x=mesh.position.x
      mesh.position.x=mesh.userData.x+Math.sign(mesh.userData.x)*value*(g===wheels?14:25)
    }
  }}

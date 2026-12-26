@@ -37,7 +37,7 @@ function triangle(a,b,c,material){
  }
 }
 model.root.traverse(m=>{
- if(!m.isMesh || !m.parent.visible)return
+ if(!m.isMesh || !m.visible || !m.parent.visible)return
  const pos=m.geometry.attributes.position, index=m.geometry.index
  const vertex=i=>new T.Vector3().fromBufferAttribute(pos,index?index.getX(i):i).applyMatrix4(m.matrixWorld)
  for(let i=0;i<(index||pos).count;i+=3) triangle(vertex(i),vertex(i+1),vertex(i+2),m.material)

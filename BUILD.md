@@ -1,5 +1,7 @@
 # Rook Mini · Connections and first run
 
+[Start the 29-step 3D assembly](https://chain-xvi.github.io/rook-rover/#step-1) · [Step list](ASSEMBLY.md) · [First screw](https://chain-xvi.github.io/rook-rover/#step-2) · [Servo wiring](https://chain-xvi.github.io/rook-rover/#step-14)
+
 [Model](https://chain-xvi.github.io/rook-rover/#model) · [Order checklist](PARTS.md) · [Mechanical steps](MECHANICS.md) · [Shopping and assembly prompt](docs/prompt.txt)
 
 **Reference firmware only.** A complete kit has yet to be verified. Obtain its connector diagram, battery and charger ratings, fastener list and programming instructions before assembly. Require a factory harness. Never infer a plug's polarity from its shape or wire colour.

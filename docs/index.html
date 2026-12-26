@@ -7,27 +7,56 @@
 <meta name="description" content="Build a two-wheel ESP32-S3 rover that tracks colour on an 80 × 92 mm base. Explore the 3D design, control logic, parts and firmware.">
 <meta property="og:image" content="https://chain-xvi.github.io/rook-rover/rook.png">
 <link rel="icon" href="rook.svg">
-<link rel="stylesheet" href="style.css?v=mini2">
-<script defer src="rover.js?v=mini2"></script>
+<link rel="stylesheet" href="style.css?v=guide2">
+<script defer src="rover.js?v=guide2"></script>
 </head>
 <body>
 <header><nav class="wrap"><a class="brand" href="#"><img alt="" src="rook.svg" width="32" height="32">ROOK MINI</a>
-<div class="links"><a href="#assembly">Assembly</a><a href="#prompt">AI prompt</a><a href="#logic">Controller</a><a href="#parts">Parts</a><a href="#log">Build log</a></div>
+<div class="links"><a href="#step-1">Assembly</a><a href="#prompt">AI prompt</a><a href="#logic">Controller</a><a href="#parts">Parts</a><a href="#log">Build log</a></div>
 <a class="gh" href="https://github.com/chain-xvi/rook-rover">GitHub ↗</a></nav></header>
 <main>
-<section class="hero wrap">
+<section class="hero wrap" id="walkthrough">
 <div class="intro">
 <p class="label"><i></i> Robotics &nbsp;/&nbsp; Project 01</p>
 <h1>Rook <br>Mini<span>.</span></h1>
 <p class="introtext">A tiny two-wheel robot designed to follow a colour using onboard vision. The goal is a complete €50 kit that goes together with plugs and screws.</p>
-<div class="actions"><a class="cta" href="#prompt">Parts &amp; assembly prompt ↓</a><a class="under" href="https://github.com/chain-xvi/rook-rover/blob/main/BUILD.md">Build guide ↗</a></div>
+<div class="actions"><a class="cta" href="#step-1">Start 3D assembly →</a><a class="under" href="#prompt">AI prompt ↓</a></div>
+</div>
+<div id="guide" hidden>
+<div class="sequence"><span class="label" id="progress"></span><button id="leave">Exit guide ×</button></div>
+<div class="track"><div id="fill"></div></div>
+<select id="jump" aria-label="Jump to assembly step"></select>
+<div aria-live="polite">
+<h2 id="task"></h2>
+<p id="action"></p>
+<p id="equipment"></p>
+</div>
+<div class="endpoints"><button id="point-a"><strong>A</strong><span></span></button><button id="point-b"><strong>B</strong><span></span></button></div>
+<p id="warning"></p>
 </div>
 <figure id="model">
 <div id="stage">
-<img src="rook.png?v=mini2" alt="Rook Mini with cardboard wheels and 20 mm scale bar">
-<canvas tabindex="0" aria-label="Rook 3D model. Drag or use left and right arrow keys to rotate."></canvas><span id="ruler" aria-hidden="true">20 mm</span>
+<img src="rook.png?v=guide2" alt="Rook Mini with factory wheels and 20 mm scale bar">
+<canvas tabindex="0" aria-label="Rook 3D model. Drag or use left and right arrow keys to rotate."></canvas>
+<svg id="markers" aria-hidden="true" hidden>
+<circle id="tracer" r="6" fill="#ff511b" stroke="white" stroke-width="2" visibility="hidden"/>
+<path id="axis" stroke="#085d54" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
+<g><line/><circle r="4"/><circle r="12"/><text>A</text></g>
+<g><line/><circle r="4"/><circle r="12"/><text>B</text></g>
+</svg>
+<span id="ruler" aria-hidden="true">20 mm</span>
 </div>
-<figcaption><span class="label">3D concept</span><select id="focus" aria-label="Isolate a module"><option value="all">Full rover</option><option value="mount">Screws &amp; posts</option><option value="vision">Camera deck</option><option value="drive">Drivetrain</option><option value="power">Power &amp; wiring</option></select><div class="tools"><span>Drag to rotate</span><button id="layers" aria-pressed="false">Explode</button><button id="home">Reset</button></div></figcaption><p id="note" aria-live="polite"></p>
+<div id="guide-tools" hidden>
+<div class="views">
+<button id="trace">Trace cable</button>
+<button id="seat">Fit parts</button>
+<button id="zoom">Close-up</button>
+<button id="ghost" aria-pressed="false">X-ray</button>
+<button id="recenter">Reset</button>
+</div>
+<div class="turns"><button id="back">← Back</button><span>Drag to rotate</span><button id="next">Next →</button></div>
+</div>
+<figcaption><a class="under" href="#step-1">Assembly steps →</a><select id="focus" aria-label="Isolate a module"><option value="all">Full rover</option><option value="mount">Screws &amp; posts</option><option value="vision">Camera deck</option><option value="drive">Drivetrain</option><option value="power">Power &amp; wiring</option></select><div class="tools"><span>Drag to rotate</span><button id="layers" aria-pressed="false">Explode</button><button id="home">Reset</button></div></figcaption><p id="note" aria-live="polite"></p>
 </figure>
 </section>
 <dl class="facts wrap">
@@ -35,7 +64,7 @@
 </dl>
 <section class="block wrap" id="assembly">
 <div><p class="label">01 &nbsp; / &nbsp; Mechanics</p><h2>One platform.<br>Four posts.</h2>
-<p>Keep the drive and battery on the lower chassis. Remove four upper screws to lift the camera tray. The kit must include every bracket, lead, tool and fastener shown here.</p>
+<p><a class="under" href="#step-2">See the first screw in 3D ↗</a></p><p>Keep the drive and battery on the lower chassis. Remove four upper screws to lift the camera tray. The kit must include every bracket, lead, tool and fastener shown here.</p>
 <div class="actions"><a class="cta" href="#model" id="isolate">Explode the mount ↑</a><a class="under" href="https://github.com/chain-xvi/rook-rover/blob/main/MECHANICS.md">Assembly drawings ↗</a></div>
 </div>
 <div class="mechanics">
@@ -43,12 +72,12 @@
 <p>Target geometry for a factory-made kit. Check both plates against the supplier drawing. Dimensions below are proposed.</p>
 <div class="stack"><img src="stack.svg" alt="Schematic of two plates clamped to a threaded post. Drawing not to scale.">
 <ul><li>1 × 80 × 92 × 3 mm base with skid</li><li>1 × 80 × 52 × 3 mm tray</li><li>4 × 12 mm M3 female–female posts</li><li>8 × M3 × 8 socket screws</li><li>8 × 0.5 mm M3 flat washers</li><li>1 × 2.5 mm hex key</li></ul></div>
-<p>At each end, fit the washer under the screw head, pass the screw through the plate and thread it into the post. Each screw engages 4.5 mm. Check the 68 × 40 mm hole spacing and access on both sides.</p>
+<p>At each end, fit the washer under the screw head, pass the screw through the plate and thread it into the post. Each screw engages 4.5 mm. Check the 68 × 40 mm hole spacing and access on both sides. <a class="under" href="#step-17">Fit the tray screws ↗</a></p>
 <div class="actions"><a class="under" href="fit-check.svg" download>1:1 fit check ↓</a><a class="under" href="carrier.svg" download>Tray outline ↓</a></div>
 </details>
-<details><summary>D1 &nbsp; Wheels, motors &amp; rear skid</summary><p>Clip two continuous servos into matching snap mounts. Press the two factory wheels with tyres and matching horns onto their splines. Fit one supplier-specified centre screw per wheel using its matching driver. The integrated rear skid provides the third contact point.</p></details>
-<details><summary>P1 &nbsp; Battery, switch &amp; harness</summary><p>Secure the protected pack in its cradle. With power off, match the keyed connectors to the kit diagram. Check polarity, regulated output and peak current for both motors. Include the charger, EU mains supply and all cables.</p></details>
-<details><summary>E1 &nbsp; Camera &amp; controller</summary><p>Clip the controller onto its tray and the camera into its bracket. Check ribbon orientation and USB clearance. The prototype firmware expects a Freenove FNK0085. Verify the kit pinout before connecting power or uploading.</p></details>
+<details><summary>D1 &nbsp; Wheels, motors &amp; rear skid</summary><p>Clip two continuous servos into matching snap mounts. Press the two factory wheels with tyres and matching horns onto their splines. Fit one supplier-specified centre screw per wheel using its matching driver. The integrated rear skid provides the third contact point. <a class="under" href="#step-6">Fit the wheels ↗</a></p></details>
+<details><summary>P1 &nbsp; Battery, switch &amp; harness</summary><p>Secure the protected pack in its cradle. With power off, match the keyed connectors to the kit diagram. Check polarity, regulated output and peak current for both motors. Include the charger, EU mains supply and all cables. <a class="under" href="#step-14">Trace the leads ↗</a></p></details>
+<details><summary>E1 &nbsp; Camera &amp; controller</summary><p>Clip the controller onto its tray and the camera into its bracket. Check ribbon orientation and USB clearance. The prototype firmware expects a Freenove FNK0085. Verify the kit pinout before connecting power or uploading. <a class="under" href="#step-23">See the ribbon ↗</a></p></details>
 </div></section>
 <section class="block wrap" id="logic">
 <div><p class="label">02 &nbsp; / &nbsp; Autonomy</p><h2>Follow a colour.</h2><p>Steer by the centre of the matching pixels. At 12.5% coverage the wheels get a neutral command. A camera alone cannot measure the gap to a wall or detect a drop.</p>
@@ -69,7 +98,7 @@
 <a href="#model" data-view="drive">Motors, mounts, wheels &amp; hubs<b>D1 ↗</b></a>
 <a href="#model" data-view="vision">Controller, camera &amp; clips<b>E1 ↗</b></a>
 <a href="#model" data-view="power">Battery, harness &amp; switch<b>P1 ↗</b></a>
-<a href="https://github.com/chain-xvi/rook-rover/blob/main/PARTS.md">Charger, adapters, cables &amp; tools<b>T1 ↗</b></a>
+<a href="https://github.com/chain-xvi/rook-rover/blob/main/PARTS.md">Charger, adapters, cables &amp; tools<b>K1 ↗</b></a>
 <div class="total">Delivered budget<b>€50 max</b></div>
 </div></section>
 <section class="block wrap" id="prompt">
@@ -78,6 +107,8 @@
 
 Website https://chain-xvi.github.io/rook-rover/
 3D https://chain-xvi.github.io/rook-rover/#model
+3D assembly https://chain-xvi.github.io/rook-rover/#step-1
+Step list https://github.com/chain-xvi/rook-rover/blob/main/ASSEMBLY.md
 GitHub https://github.com/chain-xvi/rook-rover
 Parts https://github.com/chain-xvi/rook-rover/blob/main/PARTS.md
 Assembly https://github.com/chain-xvi/rook-rover/blob/main/BUILD.md
@@ -85,14 +116,14 @@ Mounts https://github.com/chain-xvi/rook-rover/blob/main/MECHANICS.md
 
 Assume I own zero parts or tools. Prefer one tiny, plug-and-play kit for autonomous camera-based colour tracking. Aim for an 80 × 92 mm base. Simple screws and plugs only. No fabrication, soldering, loose wires or reused supplies.
 
-Match every part in the assembled, exploded and module views to a box contents entry or order line. Include hidden hardware too. Explain any kit differences.
+Match every part in the assembled, exploded and module views to a box contents entry or order line. Check all 29 steps, including hidden hardware, B1–B4, T1–T4, WL and WR. Explain any kit differences.
 - Finished chassis, controller tray, board clips, camera bracket, two motor mounts and rear skid.
 - Two driven wheels with tyres, matching hubs, shafts or horns, retaining screws and two continuous servos or geared motors with driver.
 - Programmable controller, camera, ribbon, connectors, prewired harnesses and power distribution. Prefer Freenove FNK0085 ESP32-S3. Explain firmware changes for alternatives.
 - Protected onboard battery, holder, switch, regulator if needed, compatible charger, EU wall supply, charging and USB data cables, computer adapters.
 - All fasteners, clips, consumables and tools. The concept uses 4 M3 × 12 mm female–female posts, 8 M3 × 8 mm socket screws, 8 M3 washers, a 2.5 mm hex key and 2 matching horn screws with their driver. Verify actual sizes and include every extra fixing.
 
-Give numbered assembly and wiring steps for the exact kit. For each joint list parts, screw count, thread, length, washer order and tool or clip type. Map both ends of each cable, pins, polarity and voltage. Include charging, firmware upload, wheels-raised testing and shutdown. Never guess missing details.
+Give numbered assembly and wiring steps for the exact kit. For each joint list parts, screw count, thread, length, washer order and tool or clip type. Map A and B for each cable to real sockets, pins, polarity and voltage using the kit manual. Treat the 3D sockets as illustrative. Include charging, firmware upload, wheels-raised testing and shutdown. Never guess missing details.
 
 Verify fit, voltage, peak current, programming access and autonomous operation. Show direct links, exact variants, quantities, box contents, stock, arrival dates and delivered total. Flag every unknown. If over budget, show the cheapest verified complete option and the gap. If you lack live access, give search terms. Stop for my approval before ordering.<!--/PROMPT--></pre></section>
 <section class="block wrap" id="log">

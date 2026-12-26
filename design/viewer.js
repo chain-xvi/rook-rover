@@ -1,9 +1,13 @@
 import * as T from 'three'
+import {walkthrough} from './walkthrough.js'
 import {build} from './model.js'
 
 const stage=document.querySelector('#stage'),canvas=stage.querySelector('canvas')
 const ctx=canvas.getContext('webgl2',{alpha:true,antialias:true})
-if (ctx) {
+if (!ctx){
+ document.querySelectorAll('a[href^="#step-"]').forEach(link=>link.href='https://github.com/chain-xvi/rook-rover/blob/main/ASSEMBLY.md')
+ document.querySelector('#note').textContent='3D requires WebGL 2. Open Assembly steps for the numbered guide.'
+} else {
  const renderer=new T.WebGLRenderer({canvas,context:ctx,alpha:true,antialias:true})
  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,2))
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,1800)
@@ -22,20 +26,24 @@ if (ctx) {
    power:'P1 · Protected battery in side clips, switched power module and factory harnesses. Cable routes are schematic.'
  }
  let yaw=.66,pitch=.41,amount=0,target=0,raf=0
+ let guide
  function draw(){
    const w=stage.clientWidth,h=stage.clientHeight
    if(!w||!h)return
    const focus=select.value
-   model.explode(amount,focus)
+   if(guide?.active)guide.place()
+   else model.explode(amount,focus)
    const bounds=new T.Box3()
-   for (const g of model.root.children) if(g.visible) bounds.expandByObject(g)
+   model.root.updateMatrixWorld()
+   for(const mesh of model.meshes)if(mesh.visible && mesh.parent.visible)bounds.expandByObject(mesh)
    const center=bounds.getCenter(new T.Vector3())
    const size=bounds.getSize(new T.Vector3())
    const width=Math.abs(size.x*Math.cos(yaw))+Math.abs(size.z*Math.sin(yaw))
    const depth=Math.abs(size.z*Math.cos(yaw))+Math.abs(size.x*Math.sin(yaw))
    const height=size.y*Math.cos(pitch)+depth*Math.abs(Math.sin(pitch))
-   const scale=Math.max(height,width*h/w)*1.09
-   const unit=scale/h*80>25?40:20
+   let scale=Math.max(height,width*h/w)*1.09
+   if(guide?.active)scale=guide.fit(center,scale,h/w)
+   const unit=[1,2,5,10,20,40,50,100].find(n=>n*h/scale>=46)||100
    const ruler=document.querySelector('#ruler')
    ruler.style.width=(unit*h/scale)+'px'
    ruler.textContent=unit+' mm'
@@ -46,6 +54,7 @@ if (ctx) {
    camera.position.set(center.x+600*Math.sin(yaw)*Math.cos(pitch),cy+600*Math.sin(pitch),center.z+600*Math.cos(yaw)*Math.cos(pitch))
    camera.lookAt(center)
    renderer.render(scene,camera)
+   if(guide?.active)guide.markers(camera,w,h)
  }
  function fit(){
    renderer.setSize(stage.clientWidth,stage.clientHeight,false)
@@ -69,13 +78,16 @@ if (ctx) {
  }
  button.onclick=()=>split(1-target)
  select.onchange=()=>{
+   if(guide?.active)guide.exit()
    note.textContent=notes[select.value]
    yaw=.66
    pitch=select.value==='drive'?-.46:select.value==='mount'?.23:.41
-   split(select.value==='all'?0:1)
+   split(['all','power'].includes(select.value)?0:1)
  }
  document.querySelector('#home').onclick=()=>{select.value='all';select.onchange()}
  note.textContent=notes.all
+ guide=walkthrough(model,(y,p)=>{yaw=y;pitch=p},draw,()=>document.querySelector('#home').onclick())
+ guide.sync()
  let prev=null
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);prev=e}
  canvas.onlostpointercapture=()=>prev=null

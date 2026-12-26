@@ -1,5 +1,7 @@
 # Rook Mini · Mechanical assembly
 
+[Start the 29-step 3D assembly](https://chain-xvi.github.io/rook-rover/#step-1) · [Step list](ASSEMBLY.md) · [First screw](https://chain-xvi.github.io/rook-rover/#step-2) · [Servo wiring](https://chain-xvi.github.io/rook-rover/#step-14)
+
 [Exploded viewer](https://chain-xvi.github.io/rook-rover/#model) · [Parts by module](PARTS.md) · [Wiring](BUILD.md) · [Order and assembly prompt](docs/prompt.txt)
 
 This is the target geometry for a bought kit. Confirm all fittings against its manual. The metric bar measures projected dimensions. Exploded offsets only separate parts for inspection.
@@ -25,9 +27,10 @@ Look for four Ø3.6 mm clearance holes on a 68 × 40 mm pattern. Compare the [tr
 ## 3. Fit power and upper deck
 
 1. Leave power disconnected. Clip the protected pack into the base cradle. Secure the switch module at the rear with the charging port accessible. The nominal 12 mm gap has to accommodate the pack, cradle, connector bends and insulation. Check actual dimensions before ordering.
-2. Seat the camera in its bracket and the controller in its retainers. Confirm ribbon direction, locking tab and bend clearance from the vendor drawing. Route the keyed harness per the [connection map](BUILD.md). Keep leads clear of wheel edges.
+2. Route the unpowered servo leads around the side edges and into their confirmed keyed sockets. Keep them clear of the wheels and plate holes.
 3. Lower the tray. Insert the remaining four screws through washers and the tray into the post tops. Start all four loosely, then tighten diagonally without crushing the plate. Use the kit torque limits.
-4. To change the camera module, disconnect all power, label and unplug the harness, remove only the four top screws and lift the tray. The lower posts, drive and battery carrier remain installed.
+4. Clip the board and camera into the tray. Check the ribbon and locking tab. Follow the [connection map](BUILD.md) and [programming sequence](ASSEMBLY.md) before connecting battery power.
+5. To change the camera module, disconnect all power, label and unplug the harness, remove only the four top screws and lift the tray. The lower posts, drive and battery carrier remain installed.
 
 ## Screw stack at each corner
 
